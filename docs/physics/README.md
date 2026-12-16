@@ -45,3 +45,36 @@ Die numerische FWHM ergibt sich aus den beiden Halbmaximum-Durchgängen um den P
 
 Grundlage für Fourier-Zusammenhang und Gauß-Referenz ist Abschnitt 14.3.1 des
 [TU-Delft-Skripts zu OCT](https://qiweb.tudelft.nl/aoi/opticalcoherencetomography/opticalcoherencetomography/).
+
+## Polarisationsaufgelöster A-Scan
+
+Das Modell beschreibt H-polarisierte Beleuchtung in einer homogenen
+Saphirschicht bei Normalinzidenz und optischer Achse in der Probenebene
+(a-Cut-Geometrie). Die außerordentliche Eigenachse bildet den Azimutwinkel
+$\theta$ mit H. Der Reflektor ist skalar und für beide Eigenmoden identisch.
+Beide Detektionskanäle haben gleiche Referenzverstärkung. Viertelwellenplatten,
+spektrale Materialdispersion und Rauheit sind spätere Modellschritte.
+
+Für jede Eigenmode $j$ wird vor der Projektion das Spektrum mit der Phase
+$2k(\bar n z-n_j d)$ integriert. $d$ ist die Reflektortiefe, $z$ die auf den
+mittleren Index $\bar n$ skalierte Scanposition und $k$ die Vakuum-Kreiswellenzahl.
+Der Ausdruck enthält den Hin- und Rückweg. Nach Abzug desselben Scanträgers
+für H und V lauten die projizierten komplexen Felder
+
+```math
+A_H = \cos^2\theta\,E_e + \sin^2\theta\,E_o,\qquad
+A_V = \sin\theta\cos\theta\,(E_e-E_o).
+```
+
+Für die Karte wird der isolierte Reflektor bei $z=d$ ausgewertet.
+Der V-Anteil ist $|A_V|^2/(|A_H|^2+|A_V|^2)$. In den Beispiel-A-Scans wird
+ein H-Oberflächenecho an $d=0$ vor der Betragsbildung addiert.
+Die Defektamplitude beträgt 20 % der Oberflächenamplitude.
+
+Die konstanten Indizes $n_o=1{,}769488$ und $n_e=1{,}761386$ ergeben sich
+bei 565 nm aus Malitson und Dodge (1972)
+([ordentlich](https://refractiveindex.info/?book=Al2O3&page=Malitson-o&shelf=main),
+[außerordentlich](https://refractiveindex.info/?book=Al2O3&page=Malitson-e&shelf=main)).
+Zur Validierung prüft das Skript $A_V=0$ bei gleichen Indizes und bei
+ausgerichteter Eigenachse. Im quasi-monochromatischen Grenzfall prüft es bei
+45° zusätzlich den analytischen V-Anteil und die Leistungserhaltung.

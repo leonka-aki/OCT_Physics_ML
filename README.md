@@ -103,5 +103,18 @@ Rauschen, Rauheit und Polarisation sind spätere Modellschritte.
 Der Standardwert für den konstanten Index ist 1. Mit `--index` lässt er sich
 für alle drei Spektren gemeinsam ändern.
 
+## Kreuzsignal im Zwei-Kanal-A-Scan
+
+```sh
+python -m pip install -e ".[plots]"
+python experiments/compare_polarization.py
+```
+
+Die Abbildung `data/polarization_reflector.png` zeigt den V-Anteil eines idealen
+Reflektorechos über Tiefe und Azimut der Eigenachse sowie zwei H/V-A-Scans mit
+Oberflächenecho. Der Standardlauf verwendet das M565F3-Spektrum und konstante,
+für 565 nm ausgewertete Saphirindizes.
+[Modellannahmen und Kontrollen](docs/physics/README.md#polarisationsaufgelöster-a-scan).
+
 Änderungen laufen über Feature-Branches und Pull Requests. Experimentparameter werden
 mit dem Code versioniert. Messdaten und generierte Volumina bleiben lokal unter `data/`.

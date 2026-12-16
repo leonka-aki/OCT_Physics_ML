@@ -30,6 +30,7 @@ def complex_coherence(
     wavelength_nm: Sequence[float],
     power_density: Sequence[float],
     refractive_index: float = 1.0,
+    carrier_wavelength_nm: float | None = None,
 ) -> list[complex]:
     """Integrate power density per nm on an increasing wavelength axis.
 
@@ -65,7 +66,11 @@ def complex_coherence(
 
     # Subtracting a common carrier wavenumber only changes the complex phase.
     wavenumber_rad_per_um = [2000.0 * pi / wavelength for wavelength in wavelength_nm]
-    carrier = wavenumber_rad_per_um[len(wavenumber_rad_per_um) // 2]
+    if carrier_wavelength_nm is None:
+        carrier_wavelength_nm = wavelength_nm[len(wavelength_nm) // 2]
+    if not isfinite(carrier_wavelength_nm) or carrier_wavelength_nm <= 0:
+        raise ValueError("The carrier wavelength must be finite and positive.")
+    carrier = 2000.0 * pi / carrier_wavelength_nm
     phase_per_um = [
         2.0 * refractive_index * (wavenumber - carrier)
         for wavenumber in wavenumber_rad_per_um
