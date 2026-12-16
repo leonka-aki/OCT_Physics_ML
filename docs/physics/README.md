@@ -18,3 +18,30 @@ und die Umrechnung aus der optischen Weglänge sind spätere Schritte.
 Das Validierungsskript verwendet einen Rasterabstand von 0,1 µm, einen Reflektor
 bei 50,03 µm und eine Amplituden-FWHM von 4,0 µm. Es bestimmt die Peakposition
 aus dem Rastermaximum und interpoliert die beiden Halbmaximum-Durchgänge linear.
+
+## Spektral berechneter A-Scan
+
+Das spektrale Modell verwendet die Leistungsdichte $S_\lambda$ pro Nanometer.
+Es berechnet die normierte Amplituden-Hüllkurve direkt auf der Wellenlängenachse
+mit der Trapezregel.
+
+```math
+A(z) = \frac{\left|\int S_\lambda(\lambda)
+\exp\left[i\,\frac{2\pi}{\lambda}\,2n(z-z_0)\right]d\lambda\right|}
+{\int S_\lambda(\lambda)d\lambda}.
+```
+
+Der Faktor $2$ beschreibt Hin- und Rückweg. In der Phase werden Wellenlänge und
+Tiefe in derselben Längeneinheit verwendet. $n$ ist ein konstanter Brechungsindex.
+Dispersion, Polarisation und wellenlängenabhängige Systemantwort können das
+Messsignal zusätzlich beeinflussen. Eine bekannte spektrale Systemantwort kann
+bereits in die übergebene Leistungsdichte einfließen.
+
+In der Validierung entspricht die Leistungsdichte pro Nanometer einer Gauß-Kurve
+in der Vakuum-Kreiswellenzahl $k=2\pi/\lambda$. Dazu wird bei der Erzeugung des
+Referenzspektrums der Betrag des Jacobians $|dk/d\lambda|$ berücksichtigt.
+Die analytische Amplituden-FWHM ist $\sqrt{2\ln 2}/(n\sigma_k)$.
+Die numerische FWHM ergibt sich aus den beiden Halbmaximum-Durchgängen um den Peak.
+
+Grundlage für Fourier-Zusammenhang und Gauß-Referenz ist Abschnitt 14.3.1 des
+[TU-Delft-Skripts zu OCT](https://qiweb.tudelft.nl/aoi/opticalcoherencetomography/opticalcoherencetomography/).

@@ -61,5 +61,23 @@ Rasterschritt und die gemessene Amplituden-FWHM höchstens um 1 % abweicht.
 Die [Modellannahmen](docs/physics/README.md) beschreiben Tiefenachse und Hüllkurve.
 Raue Oberflächen, Risse und polarisationsaufgelöste Kanäle sind spätere Modellschritte.
 
+Der spektrale Test prüft die Hüllkurve gegen eine analytische Referenz und gibt
+die Amplituden-FWHM für ein synthetisches Spektrum mit 565 nm Zentrum und
+105 nm spektraler FWHM aus.
+
+```sh
+python experiments/validate_spectrum.py
+```
+
+Für ein eigenes Spektrum erwartet das Skript eine CSV mit den Spalten
+`wavelength_nm,power_density`, aufsteigenden Wellenlängen und Leistungsdichte
+pro Nanometer in einer beliebigen linearen Einheit. Mit `--index` lässt sich
+ein konstanter Brechungsindex setzen. `--half-span-um` vergrößert bei Bedarf
+den simulierten Tiefenbereich um den Reflektor.
+
+```sh
+python experiments/validate_spectrum.py --spectrum-csv data/spectrum.csv --index 1.0
+```
+
 Änderungen laufen über Feature-Branches und Pull Requests. Experimentparameter werden
 mit dem Code versioniert. Messdaten und generierte Volumina bleiben lokal unter `data/`.
