@@ -226,3 +226,5 @@ __marimo__/
 /data/*
 !/data/README.md
 !/data/spectrum.csv
+!/data/spektrum_595.csv
+!/data/spektrum_445.csv
