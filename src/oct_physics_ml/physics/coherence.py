@@ -12,10 +12,30 @@ def coherence_envelope(
     power_density: Sequence[float],
     refractive_index: float = 1.0,
 ) -> list[float]:
+    """Return the magnitude of the normalized complex coherence function."""
+    return [
+        abs(value)
+        for value in complex_coherence(
+            offset_um,
+            wavelength_nm=wavelength_nm,
+            power_density=power_density,
+            refractive_index=refractive_index,
+        )
+    ]
+
+
+def complex_coherence(
+    offset_um: Sequence[float],
+    *,
+    wavelength_nm: Sequence[float],
+    power_density: Sequence[float],
+    refractive_index: float = 1.0,
+) -> list[complex]:
     """Integrate power density per nm on an increasing wavelength axis.
 
     Offsets are geometric single-pass distances relative to the reflector.
-    The medium is modeled with a constant refractive index.
+    The medium is modeled with a constant refractive index. The returned signal
+    uses a common carrier reference, so reflector phases refer to their peaks.
     """
     if len(wavelength_nm) != len(power_density) or len(wavelength_nm) < 2:
         raise ValueError("Provide at least two matching wavelength and density samples.")
@@ -52,6 +72,6 @@ def coherence_envelope(
     ]
     spectrum = list(zip(phase_per_um, (weight / total_power for weight in weights)))
     return [
-        abs(sum(weight * exp(1j * phase * offset) for phase, weight in spectrum))
+        sum(weight * exp(1j * phase * offset) for phase, weight in spectrum)
         for offset in offset_um
     ]

@@ -1,12 +1,11 @@
 """Validate the spectral A-scan and report FWHM for a synthetic or CSV spectrum."""
 
 import argparse
-import csv
 from math import ceil, exp, isfinite, log, pi, sqrt
 from pathlib import Path
 
 from oct_physics_ml.physics.psf import amplitude_fwhm
-from oct_physics_ml.physics.spectrum import gaussian_power_density
+from oct_physics_ml.physics.spectrum import gaussian_power_density, read_spectrum
 from oct_physics_ml.simulation.simulate_ascan import simulate_spectral_ascan
 
 
@@ -40,22 +39,6 @@ def validate_analytic_reference() -> bool:
     print(f"Maximum envelope error: {max(errors):.2e}")
     print("PASS" if passed else "FAIL")
     return passed
-
-
-def read_spectrum(path: Path) -> tuple[list[float], list[float]]:
-    with path.open(newline="", encoding="utf-8-sig") as file:
-        reader = csv.DictReader(file)
-        if not {"wavelength_nm", "power_density"}.issubset(reader.fieldnames or ()):
-            raise ValueError("CSV requires wavelength_nm and power_density column headers.")
-        wavelength_nm = []
-        density = []
-        for row in reader:
-            try:
-                wavelength_nm.append(float(row["wavelength_nm"]))
-                density.append(float(row["power_density"]))
-            except (TypeError, ValueError) as error:
-                raise ValueError(f"Invalid spectrum data on CSV line {reader.line_num}.") from error
-    return wavelength_nm, density
 
 
 def main() -> int:

@@ -225,6 +225,6 @@ __marimo__/
 # Lokale Messdaten und Simulationsausgaben
 /data/*
 !/data/README.md
-!/data/spectrum.csv
-!/data/spektrum_595.csv
-!/data/spektrum_445.csv
+!/data/spectrum_445.csv
+!/data/spectrum_565.csv
+!/data/spectrum_595.csv

@@ -76,8 +76,32 @@ ein konstanter Brechungsindex setzen. `--half-span-um` vergrößert bei Bedarf
 den simulierten Tiefenbereich um den Reflektor.
 
 ```sh
-python experiments/validate_spectrum.py --spectrum-csv data/spectrum.csv --index 1.0
+python experiments/validate_spectrum.py --spectrum-csv data/spectrum_565.csv --index 1.0
 ```
+
+## Zwei Reflektoren vergleichen
+
+Der Vergleich verwendet die drei Spektren `spectrum_445.csv`, `spectrum_565.csv`
+und `spectrum_595.csv` aus `data/`.
+
+```sh
+python -m pip install -e ".[plots]"
+python experiments/compare_reflector_peaks.py
+```
+
+Die Abbildung `data/ssd_peak_separation.png` zeigt Beispiel-A-Scans und den
+Anteil der 16 getesteten Phasen mit getrenntem Defektpeak. Pro Spektrum wird
+das komplexe Oberflächenecho mit einem verschobenen, skalierten und
+phasengedrehten Defektecho addiert. Beide Peaks müssen nahe ihrer Sollposition
+liegen. Das Minimum dazwischen muss mindestens 10 % unter dem kleineren Peak
+liegen. Die halbe Suchfensterbreite beträgt höchstens die halbe Einzelpeak-FWHM
+und höchstens 40 % des Reflektorabstands. Falls das Oberflächenecho allein
+das Kriterium für zwei Peaks erfüllt, muss der kombinierte Defektpeak die
+maximale Oberflächenamplitude in seinem Fenster um mehr als 20 % übersteigen.
+Der Test verwendet die bekannten Reflektortiefen als Suchfenster. Er beschreibt Peaktrennung in der idealisierten Simulation.
+Rauschen, Rauheit und Polarisation sind spätere Modellschritte.
+Der Standardwert für den konstanten Index ist 1. Mit `--index` lässt er sich
+für alle drei Spektren gemeinsam ändern.
 
 Änderungen laufen über Feature-Branches und Pull Requests. Experimentparameter werden
 mit dem Code versioniert. Messdaten und generierte Volumina bleiben lokal unter `data/`.
