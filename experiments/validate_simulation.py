@@ -1,30 +1,7 @@
 """Check the sampled peak position and amplitude FWHM of one reflector."""
 
+from oct_physics_ml.physics.psf import amplitude_fwhm
 from oct_physics_ml.simulation.simulate_ascan import simulate_ascan
-
-
-def half_max_crossing(
-    depth_um: list[float],
-    amplitude: list[float],
-    peak_index: int,
-    direction: int,
-) -> float:
-    """Interpolate the half-maximum crossing on one side of the sampled peak."""
-    half_max = amplitude[peak_index] / 2.0
-    inner_index = peak_index
-    outer_index = inner_index + direction
-    while 0 <= outer_index < len(amplitude):
-        if amplitude[outer_index] <= half_max:
-            fraction = (half_max - amplitude[inner_index]) / (
-                amplitude[outer_index] - amplitude[inner_index]
-            )
-            return depth_um[inner_index] + fraction * (
-                depth_um[outer_index] - depth_um[inner_index]
-            )
-        inner_index = outer_index
-        outer_index += direction
-
-    raise ValueError("The depth axis does not cover both half-maximum crossings.")
 
 
 def main() -> int:
@@ -40,9 +17,7 @@ def main() -> int:
     )
     peak_index = max(range(len(amplitude)), key=amplitude.__getitem__)
     measured_peak_um = depth_um[peak_index]
-    left_um = half_max_crossing(depth_um, amplitude, peak_index, direction=-1)
-    right_um = half_max_crossing(depth_um, amplitude, peak_index, direction=1)
-    measured_fwhm_um = right_um - left_um
+    measured_fwhm_um = amplitude_fwhm(depth_um, amplitude)
 
     peak_error_um = abs(measured_peak_um - reflector_depth_um)
     fwhm_error_um = abs(measured_fwhm_um - expected_fwhm_um)
