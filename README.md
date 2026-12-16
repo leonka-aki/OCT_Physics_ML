@@ -49,11 +49,17 @@ python -c "from oct_physics_ml import physics, samples, simulation, reconstructi
 
 ## Erster Meilenstein
 
-Das Repo enthält zunächst das installierbare Paketgerüst. Die Moduldateien beschreiben
-ihre geplanten Aufgaben. Als erstes Experiment ist ein synthetischer A-Scan mit einem
-Reflektor bekannter Tiefe geplant. `validate_simulation.py` soll anschließend die
-Peakposition und die axiale Peakbreite gegen die Modellvorgaben prüfen. Darauf können
-raue Oberflächen, Risse und polarisationsaufgelöste Kanäle aufgebaut werden.
+Das erste Experiment simuliert die rekonstruierte OCT-Amplitude eines
+Einzelreflektors. Nach der Installation lässt sich der Test im Repo-Stammverzeichnis starten:
+
+```sh
+python experiments/validate_simulation.py
+```
+
+Der Lauf endet mit `PASS`, wenn die Peakposition höchstens um einen halben
+Rasterschritt und die gemessene Amplituden-FWHM höchstens um 1 % abweicht.
+Die [Modellannahmen](docs/physics/README.md) beschreiben Tiefenachse und Hüllkurve.
+Raue Oberflächen, Risse und polarisationsaufgelöste Kanäle sind spätere Modellschritte.
 
 Änderungen laufen über Feature-Branches und Pull Requests. Experimentparameter werden
 mit dem Code versioniert. Messdaten und generierte Volumina bleiben lokal unter `data/`.
