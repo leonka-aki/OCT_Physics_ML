@@ -5,6 +5,7 @@ from collections.abc import Sequence
 from math import cos, isfinite, pi, radians, sin
 
 from oct_physics_ml.physics.coherence import complex_coherence
+from oct_physics_ml.physics.spectrum import normalized_spectral_weights
 
 
 def round_trip_eigenmode_echoes(
@@ -23,10 +24,7 @@ def round_trip_eigenmode_echoes(
     geometric depth. The layer is reciprocal and lossless, with constant
     ordinary and extraordinary indices and an identical reflector in both modes.
     """
-    if len(scan_depth_um) != len(reflector_depth_um):
-        raise ValueError("Provide a reflector depth for each scan position.")
-    if any(not isfinite(depth) or depth < 0 for depth in reflector_depth_um):
-        raise ValueError("Reflector depths must be finite and nonnegative.")
+    _validate_depth_pairs(scan_depth_um, reflector_depth_um)
     if any(not isfinite(index) or index <= 0 for index in (ordinary_index, extraordinary_index)):
         raise ValueError("Both mode indices must be finite and positive.")
     if not isfinite(carrier_wavelength_nm) or carrier_wavelength_nm <= 0:
@@ -67,3 +65,56 @@ def project_h_input(
     horizontal = c * c * extraordinary + s * s * ordinary
     vertical = c * s * (extraordinary - ordinary)
     return horizontal, vertical
+
+
+def dispersive_eigenmode_echoes(
+    scan_depth_um: Sequence[float],
+    reflector_depth_um: Sequence[float],
+    *,
+    wavelength_nm: Sequence[float],
+    power_density: Sequence[float],
+    ordinary_index: Sequence[float],
+    extraordinary_index: Sequence[float],
+    display_index: float,
+    carrier_wavelength_nm: float,
+) -> tuple[list[complex], list[complex]]:
+    """Integrate both round-trip fields with a common demodulated reference."""
+    _validate_depth_pairs(scan_depth_um, reflector_depth_um)
+    weights = normalized_spectral_weights(wavelength_nm, power_density)
+    if not isfinite(display_index) or display_index <= 0:
+        raise ValueError("The display index must be finite and positive.")
+    if not isfinite(carrier_wavelength_nm) or carrier_wavelength_nm <= 0:
+        raise ValueError("The carrier wavelength must be finite and positive.")
+
+    round_trip_k = [4000.0 * pi / wavelength for wavelength in wavelength_nm]
+    carrier = 4000.0 * pi / carrier_wavelength_nm
+    reference_phase = [display_index * (k - carrier) for k in round_trip_k]
+
+    def mode_echo(index: Sequence[float]) -> list[complex]:
+        if len(index) != len(wavelength_nm) or any(
+            not isfinite(value) or value <= 0 for value in index
+        ):
+            raise ValueError("Provide one finite positive mode index per wavelength.")
+        spectrum = [
+            (weight, phase, k * n)
+            for weight, phase, k, n in zip(weights, reference_phase, round_trip_k, index)
+            if weight > 0
+        ]
+        return [
+            sum(weight * exp(1j * (reference * scan - sample * depth))
+                for weight, reference, sample in spectrum)
+            for scan, depth in zip(scan_depth_um, reflector_depth_um)
+        ]
+
+    return mode_echo(ordinary_index), mode_echo(extraordinary_index)
+
+
+def _validate_depth_pairs(
+    scan_depth_um: Sequence[float], reflector_depth_um: Sequence[float]
+) -> None:
+    if len(scan_depth_um) != len(reflector_depth_um):
+        raise ValueError("Provide a reflector depth for each scan position.")
+    if any(not isfinite(depth) or depth < 0 for depth in reflector_depth_um):
+        raise ValueError("Reflector depths must be finite and nonnegative.")
+    if any(not isfinite(scan) for scan in scan_depth_um):
+        raise ValueError("Scan depths must be finite.")

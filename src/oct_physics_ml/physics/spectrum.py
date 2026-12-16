@@ -2,7 +2,7 @@
 
 import csv
 from collections.abc import Sequence
-from math import exp, isfinite, log
+from math import exp, fsum, isfinite, log
 from pathlib import Path
 
 
@@ -36,3 +36,31 @@ def read_spectrum(path: Path) -> tuple[list[float], list[float]]:
             except (TypeError, ValueError) as error:
                 raise ValueError(f"Invalid spectrum data on CSV line {reader.line_num}.") from error
     return wavelength_nm, density
+
+
+def normalized_spectral_weights(
+    wavelength_nm: Sequence[float], power_density: Sequence[float]
+) -> list[float]:
+    """Return normalized trapezoidal weights for a power density per nm."""
+    if len(wavelength_nm) != len(power_density) or len(wavelength_nm) < 2:
+        raise ValueError("Provide at least two matching wavelength and density samples.")
+    if any(not isfinite(value) or value <= 0 for value in wavelength_nm):
+        raise ValueError("Wavelengths must be finite and positive.")
+    if any(not isfinite(value) or value < 0 for value in power_density):
+        raise ValueError("Power density must be finite and nonnegative.")
+    intervals_nm = [right - left for left, right in zip(wavelength_nm, wavelength_nm[1:])]
+    if any(interval <= 0 for interval in intervals_nm):
+        raise ValueError("Wavelengths must be strictly increasing.")
+
+    # Each wavelength sample contributes to its adjacent trapezoids.
+    left_widths = [0.0, *intervals_nm]
+    right_widths = [*intervals_nm, 0.0]
+    weights = [
+        density * (left + right) / 2.0
+        for density, left, right in zip(power_density, left_widths, right_widths)
+    ]
+    total_power = fsum(weights)
+    if total_power <= 0:
+        raise ValueError("The integrated spectral power must be positive.")
+
+    return [weight / total_power for weight in weights]

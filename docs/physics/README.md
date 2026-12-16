@@ -78,3 +78,49 @@ bei 565 nm aus Malitson und Dodge (1972)
 Zur Validierung prüft das Skript $A_V=0$ bei gleichen Indizes und bei
 ausgerichteter Eigenachse. Im quasi-monochromatischen Grenzfall prüft es bei
 45° zusätzlich den analytischen V-Anteil und die Leistungserhaltung.
+
+## Kristallschnitt und spektrale Dispersion
+
+Das dispersive Modell beschreibt einen einzelnen Strahl ohne Winkelverteilung
+der Objektivpupille. Bei Normalinzidenz auf einen idealen c-Cut ist der Winkel
+$\beta$ zwischen c-Achse und Wellenvektor null, beim idealen a-Cut 90°. Der
+Azimut $\theta$ der projizierten c-Achse relativ zu H steuert die Jones-Projektion.
+Im exakt axialen c-Cut sind beide Moden entartet. Der Azimut hat dort keinen
+Einfluss. Das Modell berücksichtigt Phasenausbreitung entlang des Wellenvektors.
+Strahlversatz, Fresnel-Amplituden, endliche NA und die Polarisationswirkung
+des Risses sind nicht enthalten.
+
+Für jede Vakuumwellenlänge werden die Malitson-Dodge-Sellmeierindizes im
+Fitbereich 200 bis 5000 nm ausgewertet. Für die außerordentliche Mode gilt
+
+```math
+\frac{1}{n_{e,\mathrm{eff}}^2(\lambda,\beta)}
+=
+\frac{\cos^2\beta}{n_o^2(\lambda)}
++
+\frac{\sin^2\beta}{n_e^2(\lambda)}.
+```
+
+Der Hin- und Rückweg trägt zur komplexen spektralen Phase beider Moden bei.
+Wir integrieren die beiden Felder separat und projizieren sie anschließend
+auf H/V. Die Phasenindizes bestimmen die relative Phase jeder Wellenlänge.
+Für die Lage einer **Moden-Hüllkurve** ist dagegen die Steigung dieser Phase
+über der Kreiswellenzahl relevant. Daraus folgt die lokale Näherung
+
+```math
+n_g=n-\lambda\frac{dn}{d\lambda},
+\qquad
+\Delta z_{\mathrm{Moden}}\approx
+\frac{d\,|n_{g,o}-n_{g,e,\mathrm{eff}}|}{n_{\mathrm{Anzeige}}}.
+```
+
+$n_{\mathrm{Anzeige}}$ ist der bei 565 nm ausgewertete mittlere Gruppenindex
+des idealen a-Cuts und gilt in der Vergleichsabbildung für beide Schnitte.
+Der gemeinsame Hin- und Rückwegfaktor kürzt sich bei der Umrechnung auf
+diese Scanachse. Der numerische Peakabstand darf von der Näherung abweichen,
+weil er aus einem endlichen, asymmetrischen Spektrum mit höheren
+Dispersionsordnungen stammt. Die Modenpeaks sind Eigenmoden-Hüllkurven.
+Ihre Projektionen auf H und V können bei Überlappung interferieren.
+
+Quellen sind die oben verlinkten Sellmeierkoeffizienten sowie
+[Eq. 6 zur uniaxialen Indexfläche](https://www.mdpi.com/2073-8994/14/11/2272).

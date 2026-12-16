@@ -2,7 +2,9 @@
 
 from cmath import exp
 from collections.abc import Sequence
-from math import fsum, isfinite, pi
+from math import isfinite, pi
+
+from oct_physics_ml.physics.spectrum import normalized_spectral_weights
 
 
 def coherence_envelope(
@@ -38,31 +40,11 @@ def complex_coherence(
     The medium is modeled with a constant refractive index. The returned signal
     uses a common carrier reference, so reflector phases refer to their peaks.
     """
-    if len(wavelength_nm) != len(power_density) or len(wavelength_nm) < 2:
-        raise ValueError("Provide at least two matching wavelength and density samples.")
-    if any(not isfinite(value) or value <= 0 for value in wavelength_nm):
-        raise ValueError("Wavelengths must be finite and positive.")
-    if any(not isfinite(value) or value < 0 for value in power_density):
-        raise ValueError("Power density must be finite and nonnegative.")
+    weights = normalized_spectral_weights(wavelength_nm, power_density)
     if not isfinite(refractive_index) or refractive_index <= 0:
         raise ValueError("The refractive index must be finite and positive.")
     if any(not isfinite(offset) for offset in offset_um):
         raise ValueError("Depth offsets must be finite.")
-
-    intervals_nm = [right - left for left, right in zip(wavelength_nm, wavelength_nm[1:])]
-    if any(interval <= 0 for interval in intervals_nm):
-        raise ValueError("Wavelengths must be strictly increasing.")
-
-    # Each wavelength sample contributes to its adjacent trapezoids.
-    left_widths = [0.0, *intervals_nm]
-    right_widths = [*intervals_nm, 0.0]
-    weights = [
-        density * (left + right) / 2.0
-        for density, left, right in zip(power_density, left_widths, right_widths)
-    ]
-    total_power = fsum(weights)
-    if total_power <= 0:
-        raise ValueError("The integrated spectral power must be positive.")
 
     # Subtracting a common carrier wavenumber only changes the complex phase.
     wavenumber_rad_per_um = [2000.0 * pi / wavelength for wavelength in wavelength_nm]
@@ -75,7 +57,7 @@ def complex_coherence(
         2.0 * refractive_index * (wavenumber - carrier)
         for wavenumber in wavenumber_rad_per_um
     ]
-    spectrum = list(zip(phase_per_um, (weight / total_power for weight in weights)))
+    spectrum = list(zip(phase_per_um, weights))
     return [
         sum(weight * exp(1j * phase * offset) for phase, weight in spectrum)
         for offset in offset_um

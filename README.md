@@ -116,5 +116,17 @@ Oberflächenecho. Der Standardlauf verwendet das M565F3-Spektrum und konstante,
 für 565 nm ausgewertete Saphirindizes.
 [Modellannahmen und Kontrollen](docs/physics/README.md#polarisationsaufgelöster-a-scan).
 
+## Saphirschnitt und Dispersion
+
+```sh
+python experiments/compare_sapphire_cuts.py
+```
+
+Der Lauf erzeugt `data/sapphire_cut_dispersion.png`. Er vergleicht Richtungen
+der c-Achse zur Strahlrichtung und stellt den numerischen Abstand der
+Eigenmodenpeaks der Vorhersage aus den Gruppenindizes gegenüber.
+Das Standard-Spektrum ist die M565F3. Weitere Spektren lassen sich mit
+`--spectrum-csv` wählen. Der Ausgabeort ist über `--output` einstellbar.
+
 Änderungen laufen über Feature-Branches und Pull Requests. Experimentparameter werden
 mit dem Code versioniert. Messdaten und generierte Volumina bleiben lokal unter `data/`.
